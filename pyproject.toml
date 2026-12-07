@@ -43,6 +43,12 @@ dev = [
 rustport-ffi-architect = "rustport_ffi_architect.cli:main"
 rustport-ffi-architect-mcp = "rustport_ffi_architect.mcp_server:main"
 
+[project.urls]
+Homepage = "https://github.com/skupriienko/rustport-ffi-architect"
+Repository = "https://github.com/skupriienko/rustport-ffi-architect.git"
+Interactive_Lab = "https://skupriienko.github.io/rustport-ffi-architect/"
+Issues = "https://github.com/skupriienko/rustport-ffi-architect/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
