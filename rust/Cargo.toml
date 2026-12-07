@@ -1,0 +1,17 @@
+[package]
+name = "rustport_ffi_core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure Safe Rust core for Python hotspot ranking, FFI breakeven estimation, and safe Rust worker scaffolding."
+
+[lib]
+name = "rustport_ffi_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "rustport-ffi-worker"
+path = "src/main.rs"
+
+[dependencies]
