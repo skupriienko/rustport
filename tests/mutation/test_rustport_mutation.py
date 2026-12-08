@@ -1,7 +1,7 @@
-"""Mutation-sensitivity tests for rustport-ffi-architect."""
+"""Mutation-sensitivity tests for rustport."""
 from __future__ import annotations
 
-from rustport_ffi_architect import estimate_ffi_breakeven, rank_python_hotspots
+from rustport import estimate_ffi_breakeven, rank_python_hotspots
 
 
 def test_mutation_ipc_bound_flips_recommendation() -> None:

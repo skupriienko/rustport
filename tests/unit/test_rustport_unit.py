@@ -1,9 +1,9 @@
-"""Unit tests for rustport-ffi-architect."""
+"""Unit tests for rustport."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from rustport_ffi_architect import (
+from rustport import (
     BreakevenQuery,
     SourceSpec,
     audit_repo_for_rustport,

@@ -1,4 +1,4 @@
-"""rustport-ffi-architect: Python-to-Rust hotspot ranker, breakeven estimator, and worker scaffolder."""
+"""rustport: Python-to-Rust hotspot ranker, breakeven estimator, and worker scaffolder."""
 from __future__ import annotations
 
 from .architect import (
@@ -12,7 +12,7 @@ from .license_guard import issue_offline_token, verify_license_token
 from .models import BreakevenQuery, SourceSpec
 from .rust_core import benchmark_backends, ping_raw, using_rust_backend
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "BreakevenQuery",

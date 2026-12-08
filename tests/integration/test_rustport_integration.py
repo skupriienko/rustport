@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from rustport_ffi_architect.cli import main as cli_main
-from rustport_ffi_architect.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
+from rustport.cli import main as cli_main
+from rustport.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
 
 
 def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:

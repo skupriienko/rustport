@@ -4,7 +4,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from rustport_ffi_architect import (
+from rustport import (
     estimate_ffi_breakeven,
     rank_python_hotspots,
     scaffold_safe_rust_worker,

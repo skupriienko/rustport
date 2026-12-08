@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rustport-ffi-architect"
-version = "1.0.0"
-description = "Zero-dependency Python-to-Rust hotspot ranker, JSON/IPC FFI breakeven estimator, and #![forbid(unsafe_code)] Rust worker scaffolder with Pure Safe Rust core, CLI, and MCP server."
+name = "rustport"
+version = "1.0.1"
+description = "Stop porting I/O-bound or FFI-choked Python functions to Rust. Ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds #![forbid(unsafe_code)] Rust stdio workers."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -40,20 +40,22 @@ dev = [
 ]
 
 [project.scripts]
-rustport-ffi-architect = "rustport_ffi_architect.cli:main"
-rustport-ffi-architect-mcp = "rustport_ffi_architect.mcp_server:main"
+rustport = "rustport.cli:main"
+rustport-mcp = "rustport.mcp_server:main"
+rustport-ffi-architect = "rustport.cli:main"
+rustport-ffi-architect-mcp = "rustport.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/rustport-ffi-architect"
-Repository = "https://github.com/skupriienko/rustport-ffi-architect.git"
-Interactive_Lab = "https://skupriienko.github.io/rustport-ffi-architect/"
-Issues = "https://github.com/skupriienko/rustport-ffi-architect/issues"
+Homepage = "https://github.com/skupriienko/rustport"
+Repository = "https://github.com/skupriienko/rustport.git"
+Interactive_Lab = "https://skupriienko.github.io/rustport/"
+Issues = "https://github.com/skupriienko/rustport/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-rustport_ffi_architect = ["py.typed"]
+rustport = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

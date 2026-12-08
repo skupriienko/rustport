@@ -1,12 +1,12 @@
-"""Fuzz-style adversarial input tests for rustport-ffi-architect."""
+"""Fuzz-style adversarial input tests for rustport."""
 from __future__ import annotations
 
 import io
 import json
 import random
 
-from rustport_ffi_architect import estimate_ffi_breakeven, rank_python_hotspots
-from rustport_ffi_architect.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from rustport import estimate_ffi_breakeven, rank_python_hotspots
+from rustport.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
 
 
 def test_fuzz_random_sources_and_breakeven() -> None:

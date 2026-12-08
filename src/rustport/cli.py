@@ -1,4 +1,4 @@
-"""Command-line interface for rustport-ffi-architect (9 subcommands)."""
+"""Command-line interface for rustport (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -27,7 +27,7 @@ def _emit(data: Any) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="rustport-ffi-architect",
+        prog="rustport",
         description="Python-to-Rust hotspot ranker, FFI breakeven estimator, and #![forbid(unsafe_code)] worker scaffolder.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

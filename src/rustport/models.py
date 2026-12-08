@@ -1,4 +1,4 @@
-"""Typed data models for rustport-ffi-architect."""
+"""Typed data models for rustport."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
