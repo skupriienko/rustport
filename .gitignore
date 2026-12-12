@@ -16,3 +16,7 @@ rust/target/
 target/
 *.so
 .env
+
+*$py.class
+.venv/
+venv/
