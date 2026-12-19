@@ -1,4 +1,5 @@
 """Property-based tests (Hypothesis) verifying Rust/Python parity."""
+
 from __future__ import annotations
 
 from hypothesis import given, settings
@@ -29,14 +30,12 @@ def test_property_breakeven_parity(py_us: float, rs_us: float, ipc_us: float, ca
     assert r_res["profitable"] is (r_res["net_gain_us"] > 0.0)
 
 
-@given(
-    ops=st.lists(st.sampled_from(["parse", "score", "eval", "compute"]), min_size=0, max_size=4)
-)
+@given(ops=st.lists(st.sampled_from(["parse", "score", "eval", "compute"]), min_size=0, max_size=4))
 @settings(max_examples=20, deadline=None)
 def test_property_scaffold_and_hotspot_parity(ops: list[str]) -> None:
-    assert scaffold_safe_rust_worker("x_core", "x-worker", ops, backend="rust") == scaffold_safe_rust_worker(
-        "x_core", "x-worker", ops, backend="python"
-    )
+    assert scaffold_safe_rust_worker(
+        "x_core", "x-worker", ops, backend="rust"
+    ) == scaffold_safe_rust_worker("x_core", "x-worker", ops, backend="python")
     sources = [{"name": "a.py", "source": "for i in range(3):\n    pass\n"}]
     assert rank_python_hotspots(sources, backend="rust") == rank_python_hotspots(
         sources, backend="python"

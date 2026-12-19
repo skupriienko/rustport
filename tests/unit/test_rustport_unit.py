@@ -1,4 +1,5 @@
 """Unit tests for rustport."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -39,7 +40,9 @@ def test_rust_backend_and_hotspots_parity() -> None:
 
 
 def test_breakeven_and_scaffold_parity() -> None:
-    q = BreakevenQuery(python_call_us=120.0, rust_call_us=5.0, ipc_overhead_us=35.0, calls_per_batch=1)
+    q = BreakevenQuery(
+        python_call_us=120.0, rust_call_us=5.0, ipc_overhead_us=35.0, calls_per_batch=1
+    )
     r_be = estimate_ffi_breakeven(
         q.python_call_us,
         q.rust_call_us,
@@ -59,7 +62,9 @@ def test_breakeven_and_scaffold_parity() -> None:
     assert r_be["breakeven_calls"] == 1
 
     r_sc = scaffold_safe_rust_worker("demo_core", "demo-worker", ["parse", "score"], backend="rust")
-    p_sc = scaffold_safe_rust_worker("demo_core", "demo-worker", ["parse", "score"], backend="python")
+    p_sc = scaffold_safe_rust_worker(
+        "demo_core", "demo-worker", ["parse", "score"], backend="python"
+    )
     assert r_sc == p_sc
     assert "#![forbid(unsafe_code)]" in r_sc["lib_rs"]
     assert "#![forbid(unsafe_code)]" in r_sc["main_rs"]

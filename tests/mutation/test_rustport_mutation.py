@@ -1,4 +1,5 @@
 """Mutation-sensitivity tests for rustport."""
+
 from __future__ import annotations
 
 from rustport import estimate_ffi_breakeven, rank_python_hotspots
@@ -15,7 +16,12 @@ def test_mutation_ipc_bound_flips_recommendation() -> None:
 
 
 def test_mutation_dynamic_hazard_reduces_score() -> None:
-    clean = [{"name": "m.py", "source": "for i in range(10):\n    for j in range(10):\n        x = sum([i, j])\n"}]
+    clean = [
+        {
+            "name": "m.py",
+            "source": "for i in range(10):\n    for j in range(10):\n        x = sum([i, j])\n",
+        }
+    ]
     haz = [
         {
             "name": "m.py",

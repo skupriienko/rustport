@@ -1,4 +1,5 @@
 """Runnable quickstart example for rustport."""
+
 from __future__ import annotations
 
 import json
@@ -27,9 +28,7 @@ def main() -> None:
         {
             "name": "io_glue.py",
             "source": (
-                "import json\n"
-                "def parse_config(raw: str) -> dict:\n"
-                "    return json.loads(raw)\n"
+                "import json\ndef parse_config(raw: str) -> dict:\n    return json.loads(raw)\n"
             ),
         },
     ]

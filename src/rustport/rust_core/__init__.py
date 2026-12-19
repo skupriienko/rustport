@@ -1,4 +1,5 @@
 """Rust-first dispatch layer with exact pure-Python fallback parity."""
+
 from __future__ import annotations
 
 import time
@@ -87,14 +88,19 @@ def scaffold_safe_rust_worker_raw(
     return (
         res
         if res is not None
-        else fallback.scaffold_safe_rust_worker(crate_name=crate_name, bin_name=bin_name, ops=norm_ops)
+        else fallback.scaffold_safe_rust_worker(
+            crate_name=crate_name, bin_name=bin_name, ops=norm_ops
+        )
     )
 
 
 def benchmark_backends(iterations: int = 200) -> dict[str, Any]:
     iters = max(1, min(int(iterations), 5000))
     sources = [
-        {"name": "hot.py", "source": "for i in range(10):\n    for j in range(10):\n        x = sum([i, j])\n"}
+        {
+            "name": "hot.py",
+            "source": "for i in range(10):\n    for j in range(10):\n        x = sum([i, j])\n",
+        }
     ]
 
     t0 = time.perf_counter()
@@ -111,7 +117,9 @@ def benchmark_backends(iterations: int = 200) -> dict[str, Any]:
         t1 = time.perf_counter()
         for _ in range(r_iters):
             rank_python_hotspots_raw(sources, backend="rust")
-            estimate_ffi_breakeven_raw(120.0, 5.0, ipc_overhead_us=35.0, calls_per_batch=1, backend="rust")
+            estimate_ffi_breakeven_raw(
+                120.0, 5.0, ipc_overhead_us=35.0, calls_per_batch=1, backend="rust"
+            )
             scaffold_safe_rust_worker_raw("demo_core", "demo-worker", ["parse"], backend="rust")
         rust_us = ((time.perf_counter() - t1) / r_iters) * 1_000_000.0
 

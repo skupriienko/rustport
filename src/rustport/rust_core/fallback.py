@@ -1,4 +1,5 @@
 """Pure-Python fallback implementation with exact Rust parity for rustport."""
+
 from __future__ import annotations
 
 import math
@@ -247,8 +248,7 @@ def scaffold_safe_rust_worker(
         "    }\n}\n"
     )
     fallback_py = (
-        '"""Pure-Python fallback parity module."""\nfrom __future__ import annotations\n\n'
-        f"{py_fns}"
+        f'"""Pure-Python fallback parity module."""\nfrom __future__ import annotations\n\n{py_fns}'
     )
 
     return {

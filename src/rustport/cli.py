@@ -1,4 +1,5 @@
 """Command-line interface for rustport (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -43,13 +44,17 @@ def main(argv: list[str] | None = None) -> int:
     p_be.add_argument("--calls", type=int, default=1)
     p_be.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_sc = sub.add_parser("scaffold", help="Scaffold a #![forbid(unsafe_code)] Rust worker + Python fallback")
+    p_sc = sub.add_parser(
+        "scaffold", help="Scaffold a #![forbid(unsafe_code)] Rust worker + Python fallback"
+    )
     p_sc.add_argument("--crate-name", default="safe_worker_core")
     p_sc.add_argument("--bin-name", default="safe-worker")
     p_sc.add_argument("--ops", nargs="*", default=["compute"])
     p_sc.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_aud = sub.add_parser("audit-repo", help="Scan a local Python repository for Rust migration hotspots")
+    p_aud = sub.add_parser(
+        "audit-repo", help="Scan a local Python repository for Rust migration hotspots"
+    )
     p_aud.add_argument("path", type=Path, default=Path("."), nargs="?")
     p_aud.add_argument("--max-files", type=int, default=50)
     p_aud.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
@@ -59,7 +64,9 @@ def main(argv: list[str] | None = None) -> int:
     p_ping = sub.add_parser("ping", help="Ping the active backend")
     p_ping.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_lic = sub.add_parser("verify-license", help="Verify Community Seed or commercial license token")
+    p_lic = sub.add_parser(
+        "verify-license", help="Verify Community Seed or commercial license token"
+    )
     p_lic.add_argument("--token", default=None)
 
     p_bench = sub.add_parser("benchmark", help="Benchmark Python fallback vs Pure Safe Rust worker")

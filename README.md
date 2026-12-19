@@ -37,9 +37,9 @@ Available CLI subcommands: `rank-hotspots`, `breakeven`, `scaffold`, `audit-repo
 ```python
 from rustport import estimate_ffi_breakeven, rank_python_hotspots
 
-hotspots = rank_python_hotspots([
-    {"name": "heavy.py", "source": "def heavy(n):\n    return sum(i * i for i in range(n))\n"}
-])
+hotspots = rank_python_hotspots(
+    [{"name": "heavy.py", "source": "def heavy(n):\n    return sum(i * i for i in range(n))\n"}]
+)
 breakeven = estimate_ffi_breakeven(
     python_call_us=180.0,
     rust_call_us=12.0,

@@ -1,4 +1,5 @@
 """Integration tests for 9-command CLI, 8-tool MCP server, 0-Cyrillic, and no-shell-eq."""
+
 from __future__ import annotations
 
 import io

@@ -1,4 +1,5 @@
 """Fuzz-style adversarial input tests for rustport."""
+
 from __future__ import annotations
 
 import io
@@ -19,8 +20,7 @@ def test_fuzz_random_sources_and_breakeven() -> None:
     ]
     for _ in range(30):
         sources = [
-            {"name": f"f{i}.py", "source": rng.choice(snippets)}
-            for i in range(rng.randint(0, 4))
+            {"name": f"f{i}.py", "source": rng.choice(snippets)} for i in range(rng.randint(0, 4))
         ]
         assert rank_python_hotspots(sources, backend="rust") == rank_python_hotspots(
             sources, backend="python"

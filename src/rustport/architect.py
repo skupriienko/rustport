@@ -1,4 +1,5 @@
 """High-level Python-to-Rust hotspot ranking, breakeven, and scaffolding API."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -78,7 +79,12 @@ def audit_repo_for_rustport(
 def run_doctor() -> dict[str, Any]:
     """Verify Rust worker availability and Rust/Python parity."""
     rust_avail = using_rust_backend()
-    sources = [{"name": "sample.py", "source": "for i in range(5):\n    for j in range(5):\n        pass\n"}]
+    sources = [
+        {
+            "name": "sample.py",
+            "source": "for i in range(5):\n    for j in range(5):\n        pass\n",
+        }
+    ]
     py_res = rank_python_hotspots(sources, backend="python")
     parity_ok = True
     ping_info = ping_raw(backend="auto")

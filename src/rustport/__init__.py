@@ -1,4 +1,5 @@
 """rustport: Python-to-Rust hotspot ranker, breakeven estimator, and worker scaffolder."""
+
 from __future__ import annotations
 
 from .architect import (
