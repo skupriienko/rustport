@@ -5,7 +5,6 @@
 Stop porting I/O-bound or FFI-choked Python functions to Rust. `rustport` ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers with exact pure-Python fallback parity.
 
 ## The Problem
-
 Blindly rewriting Python functions in Rust often produces slower code than pure Python because serialization, IPC, or FFI boundary overhead dominates short-lived calls—or because the target function is I/O-bound or dynamic (`eval`/`exec`) rather than CPU-bound. `rustport` measures both sides before you write a line of Rust: it scores Python source ASTs for CPU density, calculates the exact batch size where Rust beats Python after IPC overhead, and generates a `#![forbid(unsafe_code)]` Rust stdio worker paired with a pure-Python fallback.
 
 ## Installation
@@ -21,6 +20,8 @@ cargo build --manifest-path rust/Cargo.toml --release
 ```
 
 ## Quickstart
+
+Overview of this section for `rustport`.
 
 ### CLI
 
@@ -74,6 +75,16 @@ Exposed MCP tools: `rustport_rank_hotspots`, `rustport_estimate_breakeven`, `rus
 - **`rustport/cli.py` & `rustport/mcp_server.py`**: 9-subcommand CLI and zero-dependency stdio JSON-RPC 2.0 MCP server (`protocolVersion`: `2026-07-28`, 4 MiB line limit).
 - **`rustport/license_guard.py`**: Offline/online HMAC-SHA256 commercial license verification.
 - See [docs/spec.md](docs/spec.md) for the full specification.
+
+## Competitive Comparison Matrix
+
+| Capability | `rustport` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
