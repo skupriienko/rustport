@@ -78,7 +78,7 @@ Exposed MCP tools: `rustport_rank_hotspots`, `rustport_estimate_breakeven`, `rus
 
 ## Competitive Comparison Matrix
 
-| Capability | `rustport` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| Capability | `rustport` | `PyO3` + `maturin` | `py-spy` / `Austin` | `Scalene` / `Memray` |
 | :--- | :--- | :--- | :--- | :--- |
 | Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
 | Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |

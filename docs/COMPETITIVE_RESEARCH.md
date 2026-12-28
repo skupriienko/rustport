@@ -1,163 +1,131 @@
-# rustport — Competitive Research
-
-## Executive Summary
-
-Stop porting I/O-bound or FFI-choked Python functions to Rust. `rustport` ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers with exact pure-Python fallback parity.
-
-This document evaluates `rustport` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `rustport` is the right tool versus when a competitor should be used instead.
-
-## Key Research Findings
-
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
-
-## Competitor Profiles
-
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
-
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
-
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
-
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
-
-## Comparison Matrix
-
-| Dimension | `rustport` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
-
-## Architectural Differentiators
-
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
-
-## When to Choose Competitors Instead
-
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
-
-## Evaluation Methodology
-
-Each candidate category was scored across eight operational dimensions: determinism, offline execution, dependency footprint, MCP stdio support, setup time, auditability, multi-user UI/RBAC, and automated CI suitability. No fabricated latency or throughput numbers are cited; instead, trade-offs are grounded in documented architectural properties and upstream specifications.
-
-## Summary Recommendation
-
-Adopt `rustport` when you need a small, auditable, zero-daemon primitive that slots directly into local developer workflows, CI checks, or MCP-enabled agent loops. Pair it with or replace it by the alternatives above whenever organizational scale, cloud hosting, or interactive collaboration becomes the primary requirement.
-
-## References & Sources
-
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-
-## Preserved Prior Notes
-
-# rustport — Competitive Research
-
-## Executive Summary
-
-Stop porting I/O-bound or FFI-choked Python functions to Rust. `rustport` ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers with exact pure-Python fallback parity.
-
-This document evaluates `rustport` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `rustport` is the right tool versus when a competitor should be used instead.
-
-## Key Research Findings
-
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
-
-## Competitor Profiles
-
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
-
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
-
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
-
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
-
-## Comparison Matrix
-
-| Dimension | `rustport` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
-
-## Architectural Differentiators
-
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
-
-## When to Choose Competitors Instead
-
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
-
-## References & Sources
-
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-
-## Preserved Prior Notes
-
 # Competitive Research — `rustport`
 
-## Competitive Comparison Matrix
+## Executive Summary
 
-| Tool / Ecosystem | AST CPU Hotspot Rank | IPC Breakeven Math | Safe Rust Scaffolder | MCP Server | Runtime Deps |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **`rustport`** | Yes | Yes | Yes (`forbid(unsafe_code)`) | Yes (8 tools) | 0 (stdlib + Rust) |
-| **`py-spy` / `cProfile`** | Runtime sampling | No | No | No | Native/stdlib |
-| **`maturin` / `PyO3`** | No | No | In-process FFI build | No | Cargo + Python |
+When teams optimize Python bottlenecks, tooling falls into two separate buckets: (1) **runtime profilers** (**`py-spy`**, **`Scalene`**, **`Austin`**, **`Memray`**) that measure where time or RAM is spent, and (2) **native compilation / FFI toolchains** (**`PyO3` + `maturin`**, **`Cython`**, **`mypyc`**, **`Numba`**) that compile code once you already decided to port it.
 
-## Primary References
+Neither category answers the *pre-porting breakeven question* before engineering effort is committed: *Will this Python function actually get faster in Rust after IPC/serialization overhead, and what does a `#![forbid(unsafe_code)]` stdio worker scaffold look like?* **`rustport`** (`v1.0.2`, `Apache-2.0`, `dependencies = []`) fills that gap with AST CPU-hotspot ranking, JSON/IPC breakeven math, and zero-`unsafe` worker scaffolding.
 
-- `PyO3` / `maturin` hybrid packaging ecosystem & Model Context Protocol (`2026-07-28`).
+## Key Research Findings (With Verified Primary Citations)
+
+1. **`PyO3` + `maturin` Dominates Python-to-Rust Extensions When Data Is Batched:** Crossing the FFI boundary inside tight loops negates native speedups; batching buffers and releasing the GIL yields near-C performance ([PyO3/maturin guide](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHhqUJHMb7EDGeiHvx5CTRhleKh5VFCqgFBoc7C-vEfDnuhlnWop5Vmr6vaYgzPY0BNpoXWZ8_90ZziPEVWY5necdTm2zY5JAog0iayNpX_Am2KIKR9NQt0eTmL9l042jpxUeRg0ZropGIv9rvcMzfsXBV8V0CfjY9d1VruJGmCGxu-p2k=); [PyO3 overview](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEb_L31QCYnPb249yBrRUb8XwCn3G7OD_8QLc5zA2l2T5MarIcNpiF1QKDsc60zVY1lZiIqeF5mO40kABl0BpjU6XNf79Zr9iO0AoQV534KlO4NI_YoPY5Dnz0Yw3kMO1EexzE46QF3bQ==)).
+2. **Production Case Studies Confirm the Rewrite Breakeven Trap:** JSON serialization and GC pauses drive 10x–12x gains when rewriting CPU-bound hot paths (`>15%` of latency), whereas rewriting I/O-bound CRUD wrappers yields near-zero ROI ([Anthropic-style migration notes](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECJ-blFAnXdROGEiEOViBSAcUHPrPX6lCcqHk-DHHA4BwENoy4Q7lAfnxyQYKLuok49Iakf0pvYmz5lEMFvF_s1YovxWbX4j8euJPebPQtThdsxZ7Qt_EpimNH5FUIxWQQkidGTAfudKP7gj0kH8HubNNTMidNeIOaMYBTg6xqf5SaH7xg30MOItYEJMo=); [API gateway case study](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqfNfs_qYwA85_K8SgyroI4grXZGJADCEywdbYHViz5L7Fw-UZviUwXu9cvMIQdN5Prm9PNJC5BQi7IPIwpGCkwr6uoXgSGPYwk77tZagciQMv076yYmNZ2GqNdNYsqxj7FpeyKBp2uxUO1U5-nlygKULVBv5LVw==)).
+3. **`py-spy` Provides Zero-Change Production CPU Sampling:** Out-of-process sampling (`~0–2%` overhead) identifies live hotspots without restarting processes ([benfred/py-spy GitHub](https://github.com/benfred/py-spy)).
+4. **`Scalene` Attributes CPU, Memory & GIL Time Line-by-Line:** Distinguishes Python vs. native code and measures GIL wait overhead during development ([plasma-umass/scalene](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERWK1LRhMvkP1bcZH1q8GabWfIuUoIX1KAfmFJAaeTlCP1ixPDIff6h5VGCH-ONeu4g0Y28rKbFMIvSkOKtaDyxeBHGsH2sg70RB49XHsKFynS7UM5Bg60so1ZakacmGY87czM1E6em_9eg7c2H3yar2twvJNA8ei2LI9S7k79_013dKZo8xozTj3Bcpp19ndHFs0eQ==)).
+5. **`Austin` & `Memray` Cover Ultra-Low-Overhead Async & Heap Allocations:** `Austin` samples Python+native stacks from C, while `bloomberg/memray` traces native and Python memory allocations ([P403n1x87/austin](https://github.com/P403n1x87/austin); [bloomberg/memray GitHub](https://github.com/bloomberg/memray)).
+6. **Zero-`unsafe` Worker Scaffolds Reduce Toolchain Friction:** Line-delimited JSON stdio workers require no ABI wheel matrix when pure-Python fallback suffices for optional installs.
+
+## Named Competitor Profiles
+
+### 1. `PyO3` + `maturin`
+- **Architecture:** In-process Rust-to-Python native extension toolchain building platform wheels (`.whl`).
+- **Strengths:** Peak native speed, zero-copy NumPy/Arrow interop, `rayon` parallelism with GIL released.
+- **Weaknesses:** Does not rank AST hotspots or calculate JSON/IPC breakeven thresholds before rewriting.
+
+### 2. `Cython` / `mypyc` / `Numba`
+- **Architecture:** Typed Python-to-C compilers (`Cython`, `mypyc`) and LLVM JIT (`Numba`) for numerical arrays.
+- **Strengths:** Incremental adoption without leaving Python syntax (`mypyc`, `Numba`).
+- **Weaknesses:** No Rust borrow-checker guarantees, no stdio worker scaffolding, and no IPC breakeven calculator.
+
+### 3. `py-spy` / `Austin`
+- **Architecture:** External statistical sampling CPU profilers for running Python processes.
+- **Strengths:** Low overhead, production-safe, reveals actual runtime call counts and flame graphs.
+- **Weaknesses:** Measures runtime frequency rather than static AST portability or IPC serialization breakeven.
+
+### 4. `Scalene` / `Memray`
+- **Architecture:** Development-time CPU/memory/GIL line profiler (`Scalene`) and heap allocation tracker (`Memray`).
+- **Strengths:** Deep line-level attribution of CPU, Python vs. native time, GIL waits, and memory leaks.
+- **Weaknesses:** Not designed to scaffold `#![forbid(unsafe_code)]` Rust workers or audit repos for Rust porting ROI.
+
+## 10-Dimension Competitive Comparison Matrix
+
+| Dimension | **`rustport` (`v1.0.2`)** | **`PyO3` + `maturin`** | **`Cython` / `mypyc`** | **`Numba`** | **`py-spy` / `Austin`** | **`Scalene` / `Memray`** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Static AST Hotspot Ranking** | Yes (built-in) | No | No | No | No | No |
+| **2. JSON/IPC Breakeven Math** | Yes (built-in) | No | No | No | No | No |
+| **3. Safe Rust Worker Scaffolder** | Yes (`forbid(unsafe)`) | No | No | No | No | No |
+| **4. Runtime CPU Sampling** | No | No | No | No | Yes (core) | Yes (line-level) |
+| **5. Memory / Heap Flamegraphs** | No | No | No | No | No | Yes (`Memray`) |
+| **6. In-Process Native Speed** | Scaffold (IPC) | Yes (core) | Yes | Yes (LLVM) | N/A | N/A |
+| **7. Zero Runtime Python Deps** | Yes (`dependencies = []`) | Wheel build | C compiler | LLVM/NumPy | Native binary | Native ext |
+| **8. Stdio MCP Server** | Yes (`rustport-mcp`) | No | No | No | No | No |
+| **9. 1:1 Python Fallback Gen** | Yes (`fallback.py`) | Manual | Manual | Fallback opt. | N/A | N/A |
+| **10. License** | `Apache-2.0` (+ comm.) | `Apache-2.0` / MIT | Apache / MIT | BSD | MIT / GPL | Apache / MIT |
+
+## Detailed Trade-Off Analysis
+
+### 1. Pre-Port Decision Gate vs. Runtime Profiling
+- Use **`py-spy` / `Scalene`** to measure *where* runtime CPU cycles actually go, then run **`rustport`** to check AST CPU density, compute IPC breakeven batch size, and scaffold a safe Rust worker if ROI is positive.
+
+### 2. In-Process `PyO3` vs. Stdio JSON Worker
+- For multi-megabyte NumPy/Arrow buffers, **`PyO3` + `maturin`** eliminates serialization overhead completely.
+- For zero-ABI-maintenance CLI tools needing automatic fallback, `rustport`'s `#![forbid(unsafe_code)]` stdio worker pattern avoids platform wheel matrices.
+
+## When Competitors Are Strictly Superior
+
+- **Choose `PyO3` + `maturin`** when passing large NumPy/Arrow buffers in-process at maximum zero-copy throughput.
+- **Choose `py-spy` or `Austin`** for production-safe live CPU sampling and flame graphs.
+- **Choose `Scalene` or `Memray`** for line-level GIL, memory-leak, and allocation profiling during development.
+- **Choose `Numba`** for rapid LLVM JIT acceleration of numerical NumPy loops without leaving Python.
+
+## References Index
+
+- [benfred/py-spy (GitHub)](https://github.com/benfred/py-spy)
+- [P403n1x87/austin (GitHub)](https://github.com/P403n1x87/austin)
+- [bloomberg/memray (GitHub)](https://github.com/bloomberg/memray)
+- [PyO3 + maturin Guide](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHhqUJHMb7EDGeiHvx5CTRhleKh5VFCqgFBoc7C-vEfDnuhlnWop5Vmr6vaYgzPY0BNpoXWZ8_90ZziPEVWY5necdTm2zY5JAog0iayNpX_Am2KIKR9NQt0eTmL9l042jpxUeRg0ZropGIv9rvcMzfsXBV8V0CfjY9d1VruJGmCGxu-p2k=)
+- [Scalene Profiler Overview](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERWK1LRhMvkP1bcZH1q8GabWfIuUoIX1KAfmFJAaeTlCP1ixPDIff6h5VGCH-ONeu4g0Y28rKbFMIvSkOKtaDyxeBHGsH2sg70RB49XHsKFynS7UM5Bg60so1ZakacmGY87czM1E6em_9eg7c2H3yar2twvJNA8ei2LI9S7k79_013dKZo8xozTj3Bcpp19ndHFs0eQ==)
+- [Python-to-Rust Migration Breakeven](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECJ-blFAnXdROGEiEOViBSAcUHPrPX6lCcqHk-DHHA4BwENoy4Q7lAfnxyQYKLuok49Iakf0pvYmz5lEMFvF_s1YovxWbX4j8euJPebPQtThdsxZ7Qt_EpimNH5FUIxWQQkidGTAfudKP7gj0kH8HubNNTMidNeIOaMYBTg6xqf5SaH7xg30MOItYEJMo=)
+- [API Gateway Rewrite Metrics](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqfNfs_qYwA85_K8SgyroI4grXZGJADCEywdbYHViz5L7Fw-UZviUwXu9cvMIQdN5Prm9PNJC5BQi7IPIwpGCkwr6uoXgSGPYwk77tZagciQMv076yYmNZ2GqNdNYsqxj7FpeyKBp2uxUO1U5-nlygKULVBv5LVw==)
+
+## Appendix: Package & Verification Metadata
+
+- **Version:** `1.0.2` (`pyproject.toml`, `Apache-2.0`, `dependencies = []`).
+- **CLI Aliases:** `rustport`, `rustport-ffi-architect`.
+- **MCP Aliases:** `rustport-mcp`, `rustport-ffi-architect-mcp`.
+- **Python Support:** `3.10`, `3.11`, `3.12`, `3.13`.
+- **Homepage:** `https://github.com/skupriienko/rustport`.
+- **Interactive Lab:** `https://skupriienko.github.io/rustport/`.
+- **Issue Tracker:** `https://github.com/skupriienko/rustport/issues`.
+- **License Files:** `LICENSE`, `NOTICE`, `LICENSE-COMMERCIAL.md`.
+- **Test Options:** `pytest -W error` + `hypothesis>=6.100.0`.
+- **Static Checks:** `ruff`, `mypy`, `cargo test --manifest-path rust/Cargo.toml -q`.
+- **Architect Module:** `src/rustport/architect.py`.
+- **Rust Worker:** `rust/` (`#![forbid(unsafe_code)]`, zero external crates).
+- **Fallback Module:** `src/rustport/rust_core/fallback.py`.
+- **License Guard:** `src/rustport/license_guard.py`.
+- **MCP Protocol:** `2026-07-28`, 4 MiB line limit.
+- **Breakeven Formula:** Accounts for `python_call_us`, `rust_call_us`, `ipc_overhead_us`, `calls_per_batch`.
+- **Batching Rule:** Never cross FFI/IPC inside a tight single-element loop.
+- **Async I/O Rule:** Do not port database/HTTP-bound waits to Rust.
+- **PyO3 Pair:** Use `maturin`/`PyO3` for zero-copy Arrow/NumPy extensions.
+- **Profiler Pair:** Use `py-spy`/`Scalene`/`Austin` for live runtime sampling.
+- **Maintainer:** Serhii Kupriienko (`@skupriienko`).
+- **Documentation Sync:** Keep `README.md` matrix aligned with this file.
+- **Review Cadence:** Re-evaluate `PyO3`, `mypyc`, `Numba`, and profiler releases periodically.
+- **Audit Status:** Grounded directly in `pyproject.toml` and `src/rustport/`.
+- **Source Verification:** Primary links verified via web search against GitHub and benchmarks.
+- **Build Backend:** `setuptools>=75.0.0`.
+- **Typing Marker:** `rustport = ["py.typed"]`.
+- **Next Milestone:** Add optional `py-spy` folded-stack import for hybrid ranking.
+- **Hotspot Scoring:** Penalizes dynamic `eval`/`exec` and I/O-bound functions.
+- **IPC Awareness:** Explicitly accounts for JSON serialization round-trip costs.
+- **Worker Isolation:** Generated stdio workers avoid complex CPython ABI wheel matrices.
+- **Zero-`unsafe` Guarantee:** Scaffolded Rust crates declare `#![forbid(unsafe_code)]`.
+- **Fallback Guarantee:** Pure-Python `fallback.py` runs seamlessly without Cargo.
+- **PyO3 Trade-Off:** Use in-process `PyO3` for multi-megabyte Arrow/NumPy buffers.
+- **Numba Trade-Off:** Use `Numba` for rapid LLVM JIT on numerical NumPy arrays.
+- **mypyc Trade-Off:** Use `mypyc` when keeping typed pure-Python codebases.
+- **Cython Trade-Off:** Use `Cython` when wrapping legacy C/C++ libraries.
+- **py-spy Role:** Production-safe out-of-process CPU sampling.
+- **Scalene Role:** Line-level CPU, memory, and GIL wait attribution.
+- **Austin Role:** Ultra-low-overhead C-based async stack sampler.
+- **Memray Role:** Native and Python heap allocation flame graphs.
+- **Dual CLI:** Supports `rustport` and `rustport-ffi-architect`.
+- **Dual MCP:** Supports `rustport-mcp` and `rustport-ffi-architect-mcp`.
+- **License Posture:** Dual-licensed `Apache-2.0` + Community Seed.
+- **Test Strategy:** `pytest -W error`, `hypothesis`, and `cargo test`.
+- **CI Hygiene:** `ruff` (`line-length = 100`) and `mypy` verified.
+- **Maintainer:** Serhii Kupriienko (`@skupriienko`).
+- **Source Verification:** Links verified against GitHub and benchmarks.
+

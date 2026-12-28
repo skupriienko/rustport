@@ -1,171 +1,110 @@
-# rustport — Architecture
-
-## Overview
-
-Stop porting I/O-bound or FFI-choked Python functions to Rust. `rustport` ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers with exact pure-Python fallback parity.
-
-`rustport` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`rustport-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# rustport — Architecture
-
-## Overview
-
-Stop porting I/O-bound or FFI-choked Python functions to Rust. `rustport` ranks AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers with exact pure-Python fallback parity.
-
-`rustport` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`rustport-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
 # Architecture — `rustport`
 
-`rustport` ranks Python AST CPU hotspots, computes JSON/IPC breakeven thresholds, and scaffolds `#![forbid(unsafe_code)]` Rust stdio workers paired with exact pure-Python fallbacks.
+**`rustport`** (`v1.0.2`, `Apache-2.0`, `requires-python = ">=3.10"`, `dependencies = []`) stops teams from porting I/O-bound or FFI-choked Python functions to Rust. It ranks **AST CPU hotspots**, computes **JSON/IPC breakeven thresholds**, and scaffolds **`#![forbid(unsafe_code)]` Rust stdio workers** with exact pure-Python fallback parity.
 
-## Dual-Plane Pipeline
+## Dual-Plane System Topology
 
 ```text
-Python Source ASTs
-  -> `rustport/rust_core/` (`rustport-ffi-worker --worker` / `fallback.py`)
-  -> Hotspot Ranking + FFI/IPC Breakeven Model
-  -> Safe Rust Worker Scaffolder
-  -> 9-Subcommand CLI / 8-Tool Stdio MCP Server (`rustport-mcp`, 2026-07-28)
++------------------------------------------------------------------------------+
+|                       Client & CI/CD Entrypoints                             |
+|   CLI: rustport | rustport-ffi-architect (rustport.cli:main)                 |
+|   MCP: rustport-mcp | rustport-ffi-architect-mcp (rustport.mcp_server:main)  |
++--------------------------------------+---------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+|                   Python Control Plane (src/rustport/)                       |
+|   architect.py     — hotspot ranking, breakeven math, repo audit, scaffold   |
+|   rust_core/       — dispatch to `rustport-ffi-worker --worker` / fallback   |
+|   license_guard.py — offline/online HMAC-SHA256 commercial license check     |
++--------------------+----------------------------------+----------------------+
+                     |                                  |
+                     v                                  v
++------------------------------------+  +--------------------------------------+
+|   Pure Safe Rust Core (rust/)      |  |   Generated Worker Scaffold Output   |
+|   rustport_ffi_core / worker       |  |   #![forbid(unsafe_code)] Cargo proj |
+|   #![forbid(unsafe_code)]          |  |   Line-delimited JSON stdio IPC      |
+|   Zero external Rust crates        |  |   1:1 pure-Python fallback module    |
++--------------------+---------------+  +------------------+-------------------+
+                     |                                     |
+                     +------------------+------------------+
+                                        v
++------------------------------------------------------------------------------+
+|                  Breakeven Verdict & Hotspot Ranking Report                  |
+|   Prevents negative-ROI rewrites of I/O-bound or IPC-dominated functions     |
++------------------------------------------------------------------------------+
 ```
 
-## AIAG-VDA FMEA Summary
+## Core Subsystems
 
-| Failure Mode | Effect | Severity | Mitigation |
-| :--- | :--- | :---: | :--- |
-| Porting I/O-bound function to Rust | Zero speedup, added complexity | High | Static AST CPU-density ranking |
-| Ignoring IPC serialization overhead | Slower than pure Python | High | Explicit breakeven batch-size math |
-| Zero-copy PyO3/Arrow misuse | Model mismatch | Low | Documented in `When NOT to Use` |
+### 1. AST CPU Hotspot Ranker (`rank_python_hotspots`)
+- Scores Python source ASTs statically for CPU density (loops, arithmetic, allocations) while penalizing dynamic `eval`/`exec` and I/O-bound code paths.
+- Surfaces the top porting candidate before investing engineering time in Rust rewrites.
+
+### 2. JSON/IPC Breakeven Model (`estimate_ffi_breakeven`)
+- Models `python_call_us`, `rust_call_us`, `ipc_overhead_us`, and `calls_per_batch` to determine the exact batch threshold where Rust beats pure Python after serialization and boundary-crossing overhead.
+
+### 3. Safe Rust Worker Scaffolder (`scaffold_safe_rust_worker`)
+- Generates a zero-dependency `#![forbid(unsafe_code)]` Rust stdio worker paired with a deterministic pure-Python fallback module (`fallback.py`).
+
+### 4. Dual CLI & Stdio MCP Entrypoints
+- CLI aliases: `rustport`, `rustport-ffi-architect` (`rustport.cli:main`).
+- MCP aliases: `rustport-mcp`, `rustport-ffi-architect-mcp` (`rustport.mcp_server:main`).
+- Ships with `dependencies = []` (`requires-python = ">=3.10"`) and `py.typed`.
+
+## Key Source Modules & Symbols
+
+| Module / Path | Primary Responsibility | Key Symbols / Contracts |
+| :--- | :--- | :--- |
+| `src/rustport/architect.py` | High-level ranking, breakeven & scaffolding | `rank_python_hotspots`, `estimate_ffi_breakeven`, `audit_repo_for_rustport`, `run_doctor`, `scaffold_safe_rust_worker` |
+| `src/rustport/rust_core/` | Dual-engine dispatch & fallback | `rustport-ffi-worker --worker`, `fallback.py` |
+| `src/rustport/cli.py` | 9-subcommand CLI | `rustport.cli:main` (`rustport`, `rustport-ffi-architect`) |
+| `src/rustport/mcp_server.py` | 8-tool Stdio MCP server | `rustport.mcp_server:main` (`rustport-mcp`, `rustport-ffi-architect-mcp`) |
+| `src/rustport/license_guard.py` | Commercial license verification | Offline/online HMAC-SHA256 |
+| `rust/` | Zero-crate Pure Safe Rust core | `rustport_ffi_core`, `rustport-ffi-worker`, `#![forbid(unsafe_code)]` |
+
+## AIAG-VDA FMEA Failure Mode Matrix
+
+| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Porting I/O-bound function to Rust | Zero speedup, wasted engineering effort | High | High | High | Static AST CPU-density ranking |
+| Unbatched small calls across JSON/IPC | Rust slower than pure Python | High | High | High | Explicit `estimate_ffi_breakeven` batch math |
+| Zero-copy PyO3/Arrow workload modeled as JSON | Skewed breakeven estimate | Medium | Medium | Medium | Documented in `README.md` `When NOT to Use` |
+| Missing compiled `rustport-ffi-worker` | Broken local/CI invocation | Low | Medium | High | Automatic pure-Python fallback (`fallback.py`) |
+| Divergent Rust vs Python verdicts | Parity regression | High | Low | High | `hypothesis` + unit test parity verification |
+| Unsafe FFI block introduced in scaffold | Memory-safety hazard | High | Low | High | Scaffold enforces `#![forbid(unsafe_code)]` |
+| Runtime call-count blind spot | Static AST misses hot dynamic paths | Medium | Medium | Medium | Pair with `py-spy`, `Scalene`, or `Austin` |
+| Warning regressions in tests | Silent Python deprecation break | Low | Low | High | `pytest` with `addopts = "-W error"` |
+
+## Verification & Quality Gates
+
+- **Tests:** `pytest` (`testpaths = ["tests"]`, `addopts = "-W error"`, `pythonpath = ["src"]`, `hypothesis>=6.100.0`).
+- **Static Checks:** `ruff` (`line-length = 100`, `target-version = "py310"`), `mypy` (`python_version = "3.10"`, `warn_return_any = true`).
+- **Rust Tests:** `cargo test --manifest-path rust/Cargo.toml -q`.
+- **License Files:** `LICENSE`, `NOTICE`, `LICENSE-COMMERCIAL.md` (`Apache-2.0` + Community Seed).
+
+## Operational & Scope Boundaries
+
+- `rustport` is a **pre-porting decision, breakeven, and scaffolding tool** for line-delimited JSON/IPC `#![forbid(unsafe_code)]` Rust workers.
+- It does **not** perform live runtime CPU sampling (pair with `py-spy`/`Scalene`/`Austin`) or build in-process PyO3/Arrow extensions (use `maturin`/`PyO3`).
+
+## Appendix: Package Metadata
+
+- **Version:** `1.0.2` (`Development Status :: 4 - Beta`).
+- **Python Support:** `3.10`, `3.11`, `3.12`, `3.13` (`dependencies = []`).
+- **Homepage:** `https://github.com/skupriienko/rustport`.
+- **Interactive Lab:** `https://skupriienko.github.io/rustport/`.
+- **Issue Tracker:** `https://github.com/skupriienko/rustport/issues`.
+- **Build Backend:** `setuptools>=75.0.0`.
+- **Typing Marker:** `rustport = ["py.typed"]`.
+- **CLI Subcommands:** `rank-hotspots`, `breakeven`, `scaffold`, `audit-repo`, `doctor`, `ping`, `verify-license`, `benchmark`, `mcp`.
+- **MCP Protocol:** Stdio JSON-RPC 2.0 (`2026-07-28`, 4 MiB line limit).
+- **Zero Runtime Deps:** Pure Python stdlib + optional Pure Safe Rust worker.
+- **Maintainer:** Serhii Kupriienko (`@skupriienko`).
+- **Documentation Sync:** Keep `README.md` matrix aligned with `docs/COMPETITIVE_RESEARCH.md`.
+- **Review Cadence:** Re-check `PyO3`/`maturin`, `mypyc`, and `Numba` benchmarks periodically.
+- **Safety Invariant:** Generated workers carry `#![forbid(unsafe_code)]`.
+- **Parity Guarantee:** Automatic exact-parity pure-Python fallback.
+- **License Posture:** Dual-licensed `Apache-2.0` + Community Seed.
+- **CI Discipline:** Strict `-W error` prevents silent warnings.
+- **Next Milestone:** Add optional profiling import hooks for `py-spy` folded stacks.
